@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#FE2C55">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    
+    <title>TikSwift App</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        /* --- 1. VARIABLES & THEME --- */
+        :root {
+            --primary: #FE2C55;
+            --primary-active: #d61e43;
+            
+            /* Light Theme Defaults */
+            --bg-app: #F2F4F7;
+            --bg-card: #FFFFFF;
+            --text-main: #111827;
+            --text-muted: #6B7280;
+            --border: #E5E7EB;
+            --input-bg: #F9FAFB;
+            --header-bg: rgba(255, 255, 255, 0.9);
+            
+            --nav-height: 65px;
+            --header-height: 60px;
+            --safe-area-top: env(safe-area-inset-top);
+            --safe-area-bottom: env(safe-area-inset-bottom);
+            --radius-card: 20px;
+            --radius-btn: 14px;
+        }
+
+        [data-theme="dark"] {
+            --bg-app: #000000;
+            --bg-card: #1C1C1E;
+            --text-main: #FFFFFF;
+            --text-muted: #9CA3AF;
+            --border: #2C2C2E;
+            --input-bg: #2C2C2E;
+            --header-bg: rgba(28, 28, 30, 0.9);
+        }
+
+        /* --- 2. GLOBAL RESET --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; outline: none; }
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-app);
+            color: var(--text-main);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* --- 3. TOP HEADER --- */
+        .app-header {
+            height: calc(var(--header-height) + var(--safe-area-top));
+            padding: var(--safe-area-top) 20px 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--header-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            z-index: 50;
+            position: relative;
+        }
+
+        .logo {
+            font-size: 1.25rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            color: var(--text-main);
+        }
+        .brand-swift { color: var(--primary); font-style: italic; }
+        
+        .btn-icon {
+            background: transparent;
+            color: var(--text-main);
+            font-size: 1.5rem;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+        }
+
+        /* --- 4. SCROLLABLE CONTENT --- */
+        .app-content {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 20px 16px calc(var(--nav-height) + var(--safe-area-bottom) + 20px) 16px;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+        }
+        .app-content::-webkit-scrollbar { display: none; }
+
+        /* --- 5. VIEWS --- */
+        .view-section { display: none; animation: fadeIn 0.3s ease; }
+        .view-section.active { display: block; }
+
+        /* Input Card */
+        .input-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-card);
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+            margin-bottom: 20px;
+        }
+
+        .input-group { position: relative; width: 100%; margin-bottom: 15px; }
+        .url-input {
+            width: 100%; height: 56px;
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-btn);
+            padding: 0 45px 0 16px;
+            font-size: 16px; 
+            color: var(--text-main);
+            transition: 0.2s;
+        }
+        .url-input:focus { border-color: var(--primary); }
+        .paste-btn-icon {
+            position: absolute; right: 0; top: 0;
+            height: 100%; width: 50px;
+            display: flex; align-items: center; justify-content: center;
+            color: var(--primary); font-size: 1.2rem; cursor: pointer;
+        }
+
+        .btn-primary {
+            width: 100%; height: 56px;
+            background: var(--primary); color: #fff;
+            border: none; border-radius: var(--radius-btn);
+            font-weight: 700; font-size: 1rem;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+        }
+        .btn-primary:active { transform: scale(0.98); background: var(--primary-active); }
+        .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        /* Result Card */
+        .result-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-card);
+            overflow: hidden;
+            margin-top: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+            display: none;
+        }
+        .video-meta { padding: 16px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--border); }
+        .avatar { width: 40px; height: 40px; border-radius: 50%; background: #ccc; object-fit: cover; }
+        .meta-text h3 { font-size: 0.95rem; font-weight: 700; color: var(--text-main); }
+        .meta-text span { font-size: 0.8rem; color: var(--text-muted); }
+        .video-area { position: relative; background: #000; width: 100%; aspect-ratio: 16/9; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .video-thumb { height: 100%; width: 100%; object-fit: contain; backdrop-filter: blur(10px); z-index: 2; }
+        .video-thumb-bg { position: absolute; width: 100%; height: 100%; object-fit: cover; opacity: 0.4; filter: blur(20px); z-index: 1; }
+        
+        .actions-list { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+        .action-btn {
+            display: flex; align-items: center; justify-content: space-between;
+            background: var(--input-bg); padding: 14px 16px;
+            border-radius: 12px; border: 1px solid transparent; color: var(--text-main);
+        }
+        .action-btn:active { border-color: var(--primary); }
+        .action-left { display: flex; align-items: center; gap: 12px; }
+        .action-icon { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; font-size: 1.1rem; }
+        .icon-hd { background: rgba(254, 44, 85, 0.1); color: var(--primary); }
+        .icon-sd { background: #e5e7eb; color: #374151; }
+        [data-theme="dark"] .icon-sd { background: #374151; color: #e5e7eb; }
+        .action-info h4 { font-size: 0.9rem; font-weight: 600; }
+        .action-info span { font-size: 0.75rem; color: var(--text-muted); }
+
+        /* Menu & Blog Lists */
+        .menu-list, .blog-list { background: var(--bg-card); border-radius: var(--radius-card); overflow: hidden; }
+        .menu-item {
+            padding: 16px; display: flex; align-items: center; justify-content: space-between;
+            border-bottom: 1px solid var(--border); font-size: 0.95rem; font-weight: 500; cursor: pointer; color: var(--text-main);
+        }
+        .menu-item:last-child { border-bottom: none; }
+        
+        .blog-item {
+            display: flex; gap: 15px; padding: 15px; border-bottom: 1px solid var(--border); align-items: center; cursor: pointer;
+        }
+        .blog-item:last-child { border-bottom: none; }
+        .blog-thumb { width: 70px; height: 70px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
+        .blog-details { flex: 1; }
+        .blog-date { font-size: 0.7rem; color: var(--primary); font-weight: 600; text-transform: uppercase; }
+        .blog-title { font-size: 0.95rem; font-weight: 700; margin: 4px 0; line-height: 1.3; color: var(--text-main); }
+
+        /* Long Form Content */
+        .content-body { line-height: 1.7; font-size: 1rem; color: var(--text-muted); }
+        .content-body h2 { color: var(--text-main); font-size: 1.3rem; margin: 25px 0 10px 0; font-weight: 700; }
+        .content-body h3 { color: var(--text-main); font-size: 1.1rem; margin: 20px 0 8px 0; font-weight: 600; }
+        .content-body p { margin-bottom: 16px; }
+        .content-body ul { margin-left: 20px; margin-bottom: 16px; }
+        .content-body li { margin-bottom: 8px; }
+
+        /* --- 6. BOTTOM NAV --- */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; width: 100%;
+            height: calc(var(--nav-height) + var(--safe-area-bottom));
+            padding-bottom: var(--safe-area-bottom);
+            background: var(--bg-card);
+            border-top: 1px solid var(--border);
+            display: flex; justify-content: space-around; align-items: center;
+            z-index: 100;
+        }
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 4px; color: var(--text-muted); width: 60px; height: 100%; cursor: pointer;
+        }
+        .nav-item.active { color: var(--primary); }
+        .nav-item i { font-size: 1.6rem; transition: 0.2s; }
+        .nav-item span { font-size: 0.7rem; font-weight: 600; }
+
+        /* UTILS */
+        .spinner { width: 20px; height: 20px; border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 0.8s linear infinite; display: none; }
+        .back-btn { display: flex; align-items: center; gap: 8px; color: var(--primary); font-weight: 600; margin-bottom: 15px; background: none; border: none; font-size: 1rem; cursor: pointer; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <!-- HEADER -->
+    <header class="app-header">
+        <div class="logo">
+            <i class="ph-fill ph-lightning" style="color:var(--primary)"></i>
+            Tik<span class="brand-swift">Swift</span>
+        </div>
+        <button class="btn-icon" id="headerThemeBtn" onclick="app.toggleTheme()">
+            <i class="ph ph-moon"></i>
+        </button>
+    </header>
+
+    <!-- CONTENT -->
+    <main class="app-content">
+
+        <!-- === VIEW: HOME === -->
+        <div id="view-home" class="view-section active">
+            <div style="margin-bottom: 25px; padding-top: 10px;">
+                <h1 style="font-size: 1.8rem; line-height:1.2; margin-bottom: 8px;">Download <br><span style="color:var(--primary)">No Watermark</span></h1>
+                <p style="color:var(--text-muted); font-size:0.95rem;">Paste a TikTok link to start saving instantly.</p>
+            </div>
+
+            <div class="input-card">
+                <div class="input-group">
+                    <input type="text" id="urlInput" class="url-input" placeholder="Paste link here..." autocomplete="off">
+                    <div class="paste-btn-icon" id="pasteBtn">
+                        <i class="ph-bold ph-clipboard-text"></i>
+                    </div>
+                </div>
+                <button class="btn-primary" id="submitBtn" onclick="app.handleDownload()">
+                    <span class="btn-text">Download Video</span>
+                    <div class="spinner"></div>
+                </button>
+            </div>
+
+            <div id="alertBox" style="display:none; padding:12px; background:rgba(254,44,85,0.1); color:var(--primary); border-radius:12px; font-size:0.9rem; text-align:center; margin-bottom:20px;"></div>
+
+            <div id="resultSection" class="result-card">
+                <div class="video-meta">
+                    <img src="" id="rAvatar" class="avatar" alt="">
+                    <div class="meta-text">
+                        <h3 id="rAuthor">@username</h3>
+                        <span id="rTitle" style="display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden;">Description...</span>
+                    </div>
+                </div>
+                
+                <div class="video-area">
+                    <img src="" id="rThumbBg" class="video-thumb-bg" alt="">
+                    <img src="" id="rThumb" class="video-thumb" alt="">
+                </div>
+
+                <div class="actions-list">
+                    <button class="action-btn" id="btnHd">
+                        <div class="action-left">
+                            <div class="action-icon icon-hd"><i class="ph-fill ph-video-camera"></i></div>
+                            <div class="action-info">
+                                <h4>HD Video</h4>
+                                <span id="sizeHd">-- MB</span>
+                            </div>
+                        </div>
+                        <i class="ph-bold ph-download-simple" style="color:var(--primary)"></i>
+                    </button>
+
+                    <button class="action-btn" id="btnSd">
+                        <div class="action-left">
+                            <div class="action-icon icon-sd"><i class="ph-fill ph-film-strip"></i></div>
+                            <div class="action-info">
+                                <h4>Standard Quality</h4>
+                                <span id="sizeSd">-- MB</span>
+                            </div>
+                        </div>
+                        <i class="ph-bold ph-download-simple"></i>
+                    </button>
+
+                    <button class="action-btn" id="btnMp3">
+                        <div class="action-left">
+                            <div class="action-icon icon-sd"><i class="ph-fill ph-music-notes"></i></div>
+                            <div class="action-info">
+                                <h4>Audio MP3</h4>
+                                <span>Extract Sound</span>
+                            </div>
+                        </div>
+                        <i class="ph-bold ph-download-simple"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- === VIEW: BLOG === -->
+        <div id="view-blog" class="view-section">
+            <h2 style="font-size:1.5rem; margin-bottom:15px;">Latest Updates</h2>
+            <div id="blogGrid" class="blog-list">
+                <!-- JS Injected -->
+            </div>
+        </div>
+
+        <!-- === VIEW: SINGLE ARTICLE (Blog/Legal) === -->
+        <div id="view-article" class="view-section">
+            <button class="back-btn" id="articleBackBtn"><i class="ph-bold ph-arrow-left"></i> Back</button>
+            <div style="background:var(--bg-card); padding:20px; border-radius:var(--radius-card);">
+                <div id="articleContent" class="content-body"></div>
+            </div>
+        </div>
+
+        <!-- === VIEW: MENU === -->
+        <div id="view-menu" class="view-section">
+            <h2 style="font-size:1.5rem; margin-bottom:15px;">Menu & Settings</h2>
+            
+            <div class="menu-list">
+                <div class="menu-item" onclick="app.toggleTheme()">
+                    <span>Dark Mode</span>
+                    <i class="ph-fill ph-toggle-left" style="font-size:2rem; color:var(--text-muted);" id="menuThemeToggle"></i>
+                </div>
+                <div class="menu-item" onclick="app.openPage('privacy')">
+                    <span>Privacy Policy</span>
+                    <i class="ph-bold ph-caret-right"></i>
+                </div>
+                <div class="menu-item" onclick="app.openPage('terms')">
+                    <span>Terms of Service</span>
+                    <i class="ph-bold ph-caret-right"></i>
+                </div>
+                <div class="menu-item" onclick="app.openPage('about')">
+                    <span>About TikSwift</span>
+                    <i class="ph-bold ph-caret-right"></i>
+                </div>
+                <div class="menu-item">
+                    <span>App Version</span>
+                    <span style="color:var(--text-muted); font-size:0.85rem;">2.1.0 (Stable)</span>
+                </div>
+            </div>
+
+            <div style="margin-top:25px; text-align:center; padding: 0 20px;">
+                <p style="font-size:0.8rem; color:var(--text-muted); line-height: 1.5;">
+                    TikSwift is a tool for educational and personal use. We are not affiliated, associated, authorized, endorsed by, or in any way officially connected with TikTok or ByteDance.
+                </p>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- BOTTOM NAV -->
+    <nav class="bottom-nav">
+        <div class="nav-item active" data-target="home" onclick="app.router('home')">
+            <i class="ph-fill ph-house"></i>
+            <span>Home</span>
+        </div>
+        <div class="nav-item" data-target="blog" onclick="app.router('blog')">
+            <i class="ph-bold ph-newspaper"></i>
+            <span>Blog</span>
+        </div>
+        <div class="nav-item" data-target="menu" onclick="app.router('menu')">
+            <i class="ph-bold ph-list"></i>
+            <span>Menu</span>
+        </div>
+    </nav>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        const API_KEY = '0f36feca0dmsh3ba416dc7c76f27p1103b4jsnd64d5b4f5f94';
+        const API_HOST = 'tiktok-video-no-watermark2.p.rapidapi.com';
+
+        // --- CONTENT DATABASE ---
+        const BLOG_POSTS = [
+            {
+                id: 1,
+                title: "How to Download TikTok Videos Without Watermark on iPhone",
+                date: "January 18, 2026",
+                image: "https://placehold.co/150x150/25F4EE/111827?text=iOS",
+                html: `
+                    <h1>How to Download on iPhone</h1>
+                    <p>Downloading TikTok videos on an iPhone (iOS) can be slightly different than on Android due to Apple's file management system. Here is the complete guide to saving videos in HD without the watermark.</p>
+                    <h2>Step 1: Copy the Link</h2>
+                    <p>Open the TikTok app and find the video you wish to save. Tap the "Share" arrow icon located on the bottom right of the screen. In the row of icons that appears, scroll until you see "Copy Link" and tap it.</p>
+                    <h2>Step 2: Paste in TikSwift</h2>
+                    <p>Open Safari (or Chrome) on your iPhone. Navigate to the TikSwift app. Tap the "Paste" button in the input field. The link you just copied will appear automatically.</p>
+                    <h2>Step 3: Download & Save</h2>
+                    <p>Tap the "Download Video" button. Once the processing is complete, choose "HD Video". Safari will ask if you want to download the file. Tap "Download".</p>
+                    <p><strong>Where is my video?</strong><br>Tap the 'Aa' or the down-arrow icon in the Safari address bar and select "Downloads". From there, you can tap the video, then the share icon, and select "Save Video" to move it to your iPhone Photos app.</p>
+                `
+            },
+            {
+                id: 2,
+                title: "Top 5 Tools for Content Creators in 2026",
+                date: "January 15, 2026",
+                image: "https://placehold.co/150x150/FE2C55/ffffff?text=Creator",
+                html: `
+                    <h1>Top 5 Tools for Content Creators</h1>
+                    <p>The creator economy is booming. To stay ahead in 2026, you need the right stack of tools to streamline your workflow and boost engagement.</p>
+                    <h3>1. TikSwift</h3>
+                    <p>Essential for repurposing content. Download your own TikToks without the watermark to repost on Instagram Reels, YouTube Shorts, and Snapchat Spotlight seamlessly.</p>
+                    <h3>2. CapCut Desktop</h3>
+                    <p>While the mobile app is great, the desktop version offers keyframe animation and auto-captions that are industry standard for viral videos.</p>
+                    <h3>3. Canva Pro</h3>
+                    <p>For thumbnails and channel art. The new AI features allow you to generate assets in seconds.</p>
+                    <h3>4. Notion</h3>
+                    <p>The ultimate content calendar. Organize your scripts, sponsorship deals, and posting schedule in one database.</p>
+                    <h3>5. ChatGPT 5</h3>
+                    <p>Use it for brainstorming hooks and script outlines. Never face writer's block again.</p>
+                `
+            },
+            {
+                id: 3,
+                title: "How to Repost content to Reels and Shorts",
+                date: "January 10, 2026",
+                image: "https://placehold.co/150x150/111827/FE2C55?text=Viral",
+                html: `
+                    <h1>The Art of Cross-Platform Posting</h1>
+                    <p>Why create three different videos when one can do the work? Here is how to maximize your reach by reposting content.</p>
+                    <h2>The Watermark Problem</h2>
+                    <p>Instagram and YouTube algorithms actively suppress videos that have a TikTok watermark. They want unique content, not recycled clips. This is where TikSwift comes in.</p>
+                    <h2>Best Practices</h2>
+                    <ul>
+                        <li><strong>Remove Metadata:</strong> Use TikSwift to get the raw MP4 file.</li>
+                        <li><strong>Native Audio:</strong> If the song is popular on Reels, mute your video slightly and add the sound from Instagram's library to get an algorithm boost.</li>
+                        <li><strong>Custom Captions:</strong> Don't just copy-paste. Adjust your caption keywords for SEO on YouTube Shorts versus hashtags on Instagram.</li>
+                    </ul>
+                `
+            }
+        ];
+
+        const PAGES = {
+            privacy: `
+                <h1>Privacy Policy</h1>
+                <p><strong>Last Updated: January 1, 2026</strong></p>
+                <p>At TikSwift, accessible from our app, one of our main priorities is the privacy of our visitors. This Privacy Policy document contains types of information that is collected and recorded by TikSwift and how we use it.</p>
+                <h2>1. Log Files</h2>
+                <p>TikSwift follows a standard procedure of using log files. These files log visitors when they use the app. The information collected includes internet protocol (IP) addresses, browser type, Internet Service Provider (ISP), date and time stamp. These are not linked to any information that is personally identifiable. The purpose of the information is for analyzing trends and administering the app.</p>
+                <h2>2. Data Storage</h2>
+                <p>We do <strong>not</strong> host any video content on our servers. All videos are downloaded directly from TikTok's CDN (Content Delivery Network). We do not keep copies of your downloaded videos, nor do we track your download history associated with your personal identity.</p>
+                <h2>3. Cookies</h2>
+                <p>Like any other website/app, TikSwift uses "cookies". These cookies are used to store information including visitors' preferences. The information is used to optimize the users' experience by customizing our web page content based on visitors' browser type and/or other information.</p>
+                <h2>4. Third Party Services</h2>
+                <p>We use third-party APIs (RapidAPI) to process video links. These services may collect their own usage data according to their privacy policies.</p>
+            `,
+            terms: `
+                <h1>Terms of Service</h1>
+                <p><strong>Effective Date: January 1, 2026</strong></p>
+                <p>By accessing or using the TikSwift application, you approve that you have read, understood, and agree to be bound by these Terms.</p>
+                <h2>1. Intellectual Property</h2>
+                <p>TikSwift does not own any of the content downloaded through our service. The intellectual property rights belong to the respective content creators on TikTok. You agree not to use this tool for copyright infringement.</p>
+                <h2>2. Usage Restrictions</h2>
+                <p>You are granted a limited license only for purposes of viewing and downloading content for <strong>personal use</strong>. You must not:</p>
+                <ul>
+                    <li>Sell, rent, or sub-license material downloaded via TikSwift.</li>
+                    <li>Reproduce content for commercial purposes without the creator's consent.</li>
+                    <li>Use this app to harass, abuse, or harm another person.</li>
+                </ul>
+                <h2>3. Disclaimer</h2>
+                <p>TikSwift is provided "as is," with all faults, and we express no representations or warranties, of any kind related to this app or the materials contained on this app.</p>
+            `,
+            about: `
+                <h1>About TikSwift</h1>
+                <p>TikSwift was built with a simple mission: to provide the fastest, cleanest, and most reliable TikTok video downloader on the market.</p>
+                <p>We understand the frustration of watermarks ruining good content. Whether you are a creator looking to archive your work, or a fan wanting to save a funny clip to share in a group chat, TikSwift makes it happen in seconds.</p>
+                <h2>Technology</h2>
+                <p>We utilize high-speed server clusters to resolve video URLs instantly, stripping away the watermark layer while preserving the original High Definition (HD) quality of the source file.</p>
+                <p>Thank you for using TikSwift!</p>
+            `
+        };
+
+        // --- APP CONTROLLER ---
+        const app = {
+            init: () => {
+                app.setupTheme();
+                app.renderBlogList();
+                
+                // Event Listeners
+                document.getElementById('pasteBtn').addEventListener('click', app.handlePaste);
+            },
+
+            // --- THEME LOGIC (Fixed) ---
+            setupTheme: () => {
+                const saved = localStorage.getItem('theme') || 'light';
+                document.documentElement.setAttribute('data-theme', saved);
+                app.updateThemeIcons(saved);
+            },
+
+            toggleTheme: () => {
+                const root = document.documentElement;
+                const current = root.getAttribute('data-theme');
+                const next = current === 'dark' ? 'light' : 'dark';
+                
+                root.setAttribute('data-theme', next);
+                localStorage.setItem('theme', next);
+                app.updateThemeIcons(next);
+            },
+
+            updateThemeIcons: (theme) => {
+                // Header Icon
+                const headerIcon = document.querySelector('#headerThemeBtn i');
+                if(headerIcon) headerIcon.className = theme === 'dark' ? 'ph ph-sun' : 'ph ph-moon';
+
+                // Menu Toggle Switch
+                const menuToggle = document.getElementById('menuThemeToggle');
+                if(menuToggle) {
+                    menuToggle.className = theme === 'dark' ? 'ph-fill ph-toggle-right' : 'ph-fill ph-toggle-left';
+                    menuToggle.style.color = theme === 'dark' ? 'var(--primary)' : 'var(--text-muted)';
+                }
+            },
+
+            // --- NAVIGATION LOGIC ---
+            router: (page) => {
+                // Hide all views
+                document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+                
+                // Show target
+                const targetId = page === 'article' ? 'view-article' : `view-${page}`;
+                const targetEl = document.getElementById(targetId);
+                if(targetEl) targetEl.classList.add('active');
+
+                // Update Bottom Nav
+                document.querySelectorAll('.bottom-nav .nav-item').forEach(el => {
+                    el.classList.remove('active');
+                    const icon = el.querySelector('i');
+                    // Reset to bold (outline)
+                    if(icon.className.includes('ph-fill')) icon.className = icon.className.replace('ph-fill', 'ph-bold');
+                    
+                    if(el.dataset.target === page) {
+                        el.classList.add('active');
+                        // Set active to fill
+                        icon.className = icon.className.replace('ph-bold', 'ph-fill');
+                    }
+                });
+
+                // Scroll to top
+                document.querySelector('.app-content').scrollTo(0, 0);
+            },
+
+            // --- CONTENT LOGIC ---
+            renderBlogList: () => {
+                const grid = document.getElementById('blogGrid');
+                grid.innerHTML = BLOG_POSTS.map(post => `
+                    <div class="blog-item" onclick="app.openArticle('blog', ${post.id})">
+                        <img src="${post.image}" class="blog-thumb" alt="thumb">
+                        <div class="blog-details">
+                            <div class="blog-date">${post.date}</div>
+                            <div class="blog-title">${post.title}</div>
+                        </div>
+                        <i class="ph-bold ph-caret-right" style="color:var(--text-muted)"></i>
+                    </div>
+                `).join('');
+            },
+
+            openArticle: (type, id) => {
+                const container = document.getElementById('articleContent');
+                const backBtn = document.getElementById('articleBackBtn');
+                
+                if (type === 'blog') {
+                    const post = BLOG_POSTS.find(p => p.id === id);
+                    if(post) container.innerHTML = post.html;
+                    backBtn.onclick = () => app.router('blog');
+                }
+                
+                app.router('article');
+            },
+
+            openPage: (key) => {
+                const container = document.getElementById('articleContent');
+                const backBtn = document.getElementById('articleBackBtn');
+                
+                if (PAGES[key]) {
+                    container.innerHTML = PAGES[key];
+                    backBtn.onclick = () => app.router('menu'); // Legal pages go back to menu
+                    app.router('article');
+                }
+            },
+
+            // --- DOWNLOAD LOGIC ---
+            handlePaste: async () => {
+                try {
+                    const text = await navigator.clipboard.readText();
+                    document.getElementById('urlInput').value = text;
+                } catch(e) {
+                    alert("Please paste the link manually.");
+                }
+            },
+
+            handleDownload: async () => {
+                const input = document.getElementById('urlInput');
+                const btn = document.getElementById('submitBtn');
+                const spinner = document.querySelector('.spinner');
+                const btnText = document.querySelector('.btn-text');
+                const alertBox = document.getElementById('alertBox');
+                const resultSection = document.getElementById('resultSection');
+                
+                const url = input.value.trim();
+
+                if (!url) {
+                    alertBox.textContent = "Please enter a TikTok URL.";
+                    alertBox.style.display = 'block';
+                    return;
+                }
+
+                // Reset UI
+                btn.disabled = true;
+                btnText.style.display = 'none';
+                spinner.style.display = 'block';
+                alertBox.style.display = 'none';
+                resultSection.style.display = 'none';
+
+                try {
+                    const encodedParams = new URLSearchParams();
+                    encodedParams.append("url", url);
+                    encodedParams.append("hd", "1");
+
+                    const response = await fetch(`https://${API_HOST}/`, {
+                        method: 'POST',
+                        headers: {
+                            'content-type': 'application/x-www-form-urlencoded',
+                            'X-RapidAPI-Key': API_KEY,
+                            'X-RapidAPI-Host': API_HOST
+                        },
+                        body: encodedParams
+                    });
+
+                    const json = await response.json();
+                    
+                    if(json.data) {
+                        app.showResult(json.data);
+                    } else {
+                        throw new Error(json.msg || "Video not found");
+                    }
+
+                } catch (err) {
+                    console.error(err);
+                    alertBox.textContent = "Error: Could not fetch video. Please check the link.";
+                    alertBox.style.display = 'block';
+                } finally {
+                    btn.disabled = false;
+                    btnText.style.display = 'block';
+                    spinner.style.display = 'none';
+                }
+            },
+
+            showResult: (data) => {
+                document.getElementById('rThumb').src = data.cover;
+                document.getElementById('rThumbBg').src = data.cover;
+                document.getElementById('rAvatar').src = data.author.avatar;
+                document.getElementById('rAuthor').textContent = data.author.nickname;
+                document.getElementById('rTitle').textContent = data.title || "No description";
+                
+                document.getElementById('sizeSd').textContent = app.formatBytes(data.size);
+                document.getElementById('sizeHd').textContent = app.formatBytes(data.hd_size);
+
+                // Set download handlers
+                const assignDl = (id, url, name) => {
+                    const el = document.getElementById(id);
+                    el.onclick = () => app.downloadFile(url, name, el);
+                };
+
+                assignDl('btnHd', data.hdplay || data.play, `tikswift_hd_${Date.now()}.mp4`);
+                assignDl('btnSd', data.play, `tikswift_sd_${Date.now()}.mp4`);
+                assignDl('btnMp3', data.music, `tikswift_audio_${Date.now()}.mp3`);
+
+                const resultSection = document.getElementById('resultSection');
+                resultSection.style.display = 'block';
+                
+                // Scroll to result slightly
+                setTimeout(() => {
+                    resultSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }, 100);
+            },
+
+            downloadFile: (url, filename, btnElement) => {
+                // Visual feedback
+                const originalBg = btnElement.style.background;
+                btnElement.style.background = 'var(--border)';
+                
+                // Create invisible link
+                const a = document.createElement('a');
+                a.href = url;
+                a.target = '_blank'; // Necessary for iOS/Android WebView handling
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+
+                setTimeout(() => {
+                    btnElement.style.background = originalBg;
+                }, 500);
+            },
+
+            formatBytes: (bytes) => {
+                if (!+bytes) return '-- MB';
+                const k = 1024;
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+                return `${parseFloat((bytes / Math.pow(k, i)).toFixed(1))} ${['B', 'KB', 'MB', 'GB'][i]}`;
+            }
+        };
+
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', app.init);
+    </script>
+</body>
+</html>
